@@ -15,3 +15,7 @@ data/raw/
 Thumbs.db
 .vscode/
 .idea/
+# esg-extraction: caches, reading packs and partial downloads (rebuilt by the scripts)
+data/interim/esg-extraction/
+esg-extraction/ingest/sources/failed_links.csv
+*.part
