@@ -15,3 +15,7 @@ data/raw/
 Thumbs.db
 .vscode/
 .idea/
+data/interim/*
+data/processed/*
+!data/interim/.gitkeep
+!data/processed/.gitkeep
