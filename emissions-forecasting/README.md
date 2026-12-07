@@ -5,13 +5,13 @@ UC11, NFR13 to NFR18). Forecasts are always labelled **Modelled**, never Verifie
 
 ## Status
 
-Built step by step in `notebooks/`. Steps 1 and 2 are done.
+Built step by step in `notebooks/`. Steps 1 to 3 are done.
 
 | Step | Notebook / script | State |
 |---|---|---|
 | 1. Load and check the installation data | `notebooks/01_ets_load_and_check.ipynb` | done |
 | 2. Modelling table and chronological split | `notebooks/02_ets_model_table.ipynb`, `features/model_table.py` | done |
-| 3. Baselines ("last year", "3-year average") | | not started |
+| 3. Baselines ("last year", "3-year average") | `notebooks/03_ets_baselines.ipynb`, `models/baselines.py`, `evaluation/metrics.py` | done |
 | 4. Metrics by sector and size band | | not started |
 | 5. Model that tries to beat the baseline | | not started |
 | 6. Prediction intervals and coverage | | not started |
@@ -34,6 +34,17 @@ The settings live in `features/model_table.py` (`CONFIG`) and are saved with the
 `data/processed/ets_model_table_v1.json` (git-ignored) so a run can be reproduced. Installations that are too new
 to meet the history rule are shown as "Insufficient history", not forecast. Validation contains the 2022 shock year,
 so validation scores should be read with that in mind.
+
+## Baseline result (step 3, validation 2021 to 2022 only)
+
+| Baseline | WAPE | Median error | MAE (t) |
+|---|---|---|---|
+| Last year | 0.220 | 15.4% | 37,431 |
+| 3-year average | 0.235 | 15.5% | 39,975 |
+
+"Last year" is the baseline a model must beat (NFR13). Plain MAPE is dominated by 407 rows where the installation
+collapsed to under 1% of its recent peak, so WAPE and median error are the headline measures. The test years
+2023 to 2025 have not been scored.
 
 ## Data
 
