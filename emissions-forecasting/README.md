@@ -5,7 +5,7 @@ UC11, NFR13 to NFR18). Forecasts are always labelled **Modelled**, never Verifie
 
 ## Status
 
-Built step by step in `notebooks/`. Steps 1 to 5 are done.
+Built step by step in `notebooks/`. Steps 1 to 6 are done.
 
 | Step | Notebook / script | State |
 |---|---|---|
@@ -14,7 +14,7 @@ Built step by step in `notebooks/`. Steps 1 to 5 are done.
 | 3. Baselines ("last year", "3-year average") | `notebooks/03_ets_baselines.ipynb`, `models/baselines.py`, `evaluation/metrics.py` | done |
 | 4. Metrics by sector and size band | `notebooks/04_ets_metrics_by_group.ipynb` | done |
 | 5. Model that tries to beat the baseline | `notebooks/05_ets_model_vs_baseline.ipynb`, `models/ratio_model.py` | done: model does not beat "last year" |
-| 6. Prediction intervals and coverage | | not started |
+| 6. Prediction intervals and coverage | `notebooks/06_ets_prediction_intervals.ipynb`, `models/intervals.py` | done |
 | 7. Shock years 2020 and 2022 reported separately | | not started |
 | 8. Save forecasts labelled Modelled | | not started |
 
@@ -59,6 +59,14 @@ A gradient-boosted model of the year-on-year ratio does **not** beat "last year"
 year, 40,370 t for the equal-weight model, 42,929 t for the tonnes-weighted one; both gaps are outside the bootstrap
 interval). By NFR13 the baseline is used for now. In a calm period (train to 2016, score 2017 to 2019) the tonnes-weighted
 model does win by about 5%, so the signal is small and shocks wipe it out. The test years have not been scored.
+
+## Prediction intervals (step 6, validation only)
+
+80% intervals from past year-on-year ratios, grouped by sector, size band and horizon. Observed coverage is 79.4%
+(78.9% weighted by emissions) and every size band is within 77.9% to 83.0%, which meets NFR14. By sector 17 of 24 are
+within 70% to 90%; the other 7 are over-covered (ranges wider than needed). The ranges are wide: the median width is
+0.96 of the installation's own emissions. The grouping was chosen on validation, so the test years remain the
+independent check.
 
 ## Data
 

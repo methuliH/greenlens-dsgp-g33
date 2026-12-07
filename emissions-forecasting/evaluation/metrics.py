@@ -108,3 +108,22 @@ def paired_mae_difference(df: pd.DataFrame, base_col: str, model_col: str, clust
     boot = sums[idx].sum(axis=1) / counts[idx].sum(axis=1)
     return {"diff_t": float(sums.sum() / counts.sum()), "lo": float(np.percentile(boot, 2.5)),
             "hi": float(np.percentile(boot, 97.5)), "model_better": bool(sums.sum() < 0)}
+
+
+def interval_coverage(df: pd.DataFrame, by=None, low: str = "low", high: str = "high") -> pd.DataFrame:
+    """How often the answer fell inside the interval (SRS NFR14), and how wide the intervals are.
+
+    coverage           share of rows inside; compare with the stated level
+    below / above      share of rows that fell under the low end / over the high end
+    weighted_coverage  share of the actual emissions that sits in covered rows
+    median_width       typical interval width as a share of the origin value
+    """
+    d = df.assign(_in=(df.y_target >= df[low]) & (df.y_target <= df[high]), _below=df.y_target < df[low],
+                  _above=df.y_target > df[high], _width=(df[high] - df[low]) / df.y_origin)
+    d["_t_in"] = d.y_target.where(d._in, 0.0)
+    keys = [] if by is None else ([by] if isinstance(by, str) else list(by))
+    g = d.groupby(keys, observed=True) if keys else d.groupby(lambda _: "all")
+    out = g.agg(n=("_in", "size"), coverage=("_in", "mean"), below=("_below", "mean"), above=("_above", "mean"),
+                median_width=("_width", "median"), _t_in=("_t_in", "sum"), _t=("y_target", "sum"))
+    out["weighted_coverage"] = out.pop("_t_in") / out.pop("_t")
+    return out.reset_index() if keys else out
