@@ -58,3 +58,28 @@ def test_score_table_groups_correctly():
     assert out.loc[(2, "a"), "MAE_t"] == pytest.approx(0.0)
     assert out.loc[(2, "b"), "MAE_t"] == pytest.approx(20.0)
     assert np.isclose(out.loc[(1, "b"), "MAPE"], 0.0)
+
+
+def _frame():
+    import pandas as pd
+    return pd.DataFrame({
+        "y_origin": [100.0, 100.0, 50.0, 50.0], "y_lag1": [90.0, 100.0, 50.0, 50.0], "y_lag2": [100.0, 100.0, 50.0, 50.0],
+        "y_target": [0.5, 1.5, 55.0, 45.0], "pred_a": [100.0, 100.0, 50.0, 50.0],
+        "g": ["x", "x", "y", "y"]})
+
+
+def test_flag_collapse_uses_three_year_peak():
+    f = _frame()
+    assert m.flag_collapse(f).tolist() == [True, False, False, False]      # 0.5 < 1% of 100; 1.5 is not
+    f.loc[1, ["y_origin", "y_lag1", "y_lag2"]] = [0.1, 0.1, 150.0]          # origin tiny but peak 150: 1.5 is 1% of 150
+    assert m.flag_collapse(f).tolist() == [True, False, False, False]
+    assert not m.flag_collapse(f, frac=0.005).iloc[1]
+
+
+def test_score_groups_shares_and_small_flag():
+    f = _frame()
+    r = m.score_groups(f, ["pred_a"], by="g", min_n=3)
+    assert r.share_of_emissions.sum() == pytest.approx(1.0)
+    assert r.small_group.all()                                             # both groups have 2 rows
+    assert not m.score_groups(f, ["pred_a"], by="g", min_n=2).small_group.any()
+    assert set(r.g) == {"x", "y"}
