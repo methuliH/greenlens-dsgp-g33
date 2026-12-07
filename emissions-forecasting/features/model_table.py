@@ -100,3 +100,18 @@ def check_no_leakage(table: pd.DataFrame, cfg: dict = CONFIG) -> None:
     assert tr.target_year.max() <= cfg["train_end"]
     assert va.target_year.min() > cfg["train_end"] and va.target_year.max() <= cfg["val_end"]
     assert te.target_year.min() > cfg["val_end"]
+
+
+def load_installations(path) -> pd.DataFrame:
+    """Read the ETS Parquet file and return one row per installation-year.
+
+    Duplicate installation-years exist in the source (identical emissions, two coordinates); we first prove the
+    emissions agree, then keep one row. Raises if a duplicate has different emissions.
+    """
+    raw = pd.read_parquet(path)
+    raw["inst_id"] = raw.country_code.astype(str) + "-" + raw.eutl_id.astype(str)
+    key = ["inst_id", "year"]
+    if not (raw.groupby(key).emissions_tco2e.nunique() == 1).all():
+        raise ValueError("duplicate installation-years with different emissions: investigate")
+    cols = ["inst_id", "year", "emissions_tco2e", "country_code", "activity_code"]
+    return raw.sort_values(key).drop_duplicates(key)[cols].reset_index(drop=True)
