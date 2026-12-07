@@ -28,7 +28,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install pandas numpy pytest
+      - run: pip install pandas numpy pyarrow pytest
       - run: python -m pytest -q esg-extraction/tests emissions-forecasting/tests
 
   notebooks:
