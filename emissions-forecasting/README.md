@@ -5,14 +5,14 @@ UC11, NFR13 to NFR18). Forecasts are always labelled **Modelled**, never Verifie
 
 ## Status
 
-Built step by step in `notebooks/`. Steps 1 to 3 are done.
+Built step by step in `notebooks/`. Steps 1 to 4 are done.
 
 | Step | Notebook / script | State |
 |---|---|---|
 | 1. Load and check the installation data | `notebooks/01_ets_load_and_check.ipynb` | done |
 | 2. Modelling table and chronological split | `notebooks/02_ets_model_table.ipynb`, `features/model_table.py` | done |
 | 3. Baselines ("last year", "3-year average") | `notebooks/03_ets_baselines.ipynb`, `models/baselines.py`, `evaluation/metrics.py` | done |
-| 4. Metrics by sector and size band | | not started |
+| 4. Metrics by sector and size band | `notebooks/04_ets_metrics_by_group.ipynb` | done |
 | 5. Model that tries to beat the baseline | | not started |
 | 6. Prediction intervals and coverage | | not started |
 | 7. Shock years 2020 and 2022 reported separately | | not started |
@@ -45,6 +45,13 @@ so validation scores should be read with that in mind.
 "Last year" is the baseline a model must beat (NFR13). Plain MAPE is dominated by 407 rows where the installation
 collapsed to under 1% of its recent peak, so WAPE and median error are the headline measures. The test years
 2023 to 2025 have not been scored.
+
+## Where the baselines are weak (step 4, validation only)
+
+Small installations (under 25 kt) are hardest (WAPE 0.338 vs 0.207 to 0.223 for larger bands) but hold only 3% of emissions.
+Combustion of fuels holds 61% of emissions with WAPE 0.257; combustion at 500 kt and over alone is 48% of emissions with
+WAPE 0.244 and forecasts about 62% too high on average, so it is the main target for step 5. Error grows with horizon in
+every size band. "Last year" beats the 3-year average in every size band, so one baseline is enough.
 
 ## Data
 
