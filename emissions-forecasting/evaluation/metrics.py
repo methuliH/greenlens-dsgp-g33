@@ -91,3 +91,20 @@ def score_groups(df: pd.DataFrame, pred_cols, by, min_n: int = 100) -> pd.DataFr
     out = out.join(share, on=keys)
     out["small_group"] = out.n < min_n
     return out
+
+
+def paired_mae_difference(df: pd.DataFrame, base_col: str, model_col: str, cluster: str = "inst_id",
+                          n_boot: int = 1000, seed: int = 0) -> dict:
+    """MAE(model) minus MAE(baseline), with a 95% interval from resampling whole installations.
+
+    Rows of one installation are related (same plant, several horizons), so we resample installations, not rows.
+    Negative = the model is better. If the interval contains 0 the difference could be chance.
+    """
+    err = (df[model_col] - df.y_target).abs() - (df[base_col] - df.y_target).abs()
+    g = pd.DataFrame({"c": df[cluster].to_numpy(), "d": err.to_numpy()}).groupby("c").d.agg(["sum", "count"])
+    sums, counts = g["sum"].to_numpy(), g["count"].to_numpy()
+    rng = np.random.default_rng(seed)
+    idx = rng.integers(0, len(g), size=(n_boot, len(g)))
+    boot = sums[idx].sum(axis=1) / counts[idx].sum(axis=1)
+    return {"diff_t": float(sums.sum() / counts.sum()), "lo": float(np.percentile(boot, 2.5)),
+            "hi": float(np.percentile(boot, 97.5)), "model_better": bool(sums.sum() < 0)}

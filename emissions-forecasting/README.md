@@ -5,7 +5,7 @@ UC11, NFR13 to NFR18). Forecasts are always labelled **Modelled**, never Verifie
 
 ## Status
 
-Built step by step in `notebooks/`. Steps 1 to 4 are done.
+Built step by step in `notebooks/`. Steps 1 to 5 are done.
 
 | Step | Notebook / script | State |
 |---|---|---|
@@ -13,7 +13,7 @@ Built step by step in `notebooks/`. Steps 1 to 4 are done.
 | 2. Modelling table and chronological split | `notebooks/02_ets_model_table.ipynb`, `features/model_table.py` | done |
 | 3. Baselines ("last year", "3-year average") | `notebooks/03_ets_baselines.ipynb`, `models/baselines.py`, `evaluation/metrics.py` | done |
 | 4. Metrics by sector and size band | `notebooks/04_ets_metrics_by_group.ipynb` | done |
-| 5. Model that tries to beat the baseline | | not started |
+| 5. Model that tries to beat the baseline | `notebooks/05_ets_model_vs_baseline.ipynb`, `models/ratio_model.py` | done: model does not beat "last year" |
 | 6. Prediction intervals and coverage | | not started |
 | 7. Shock years 2020 and 2022 reported separately | | not started |
 | 8. Save forecasts labelled Modelled | | not started |
@@ -52,6 +52,13 @@ Small installations (under 25 kt) are hardest (WAPE 0.338 vs 0.207 to 0.223 for 
 Combustion of fuels holds 61% of emissions with WAPE 0.257; combustion at 500 kt and over alone is 48% of emissions with
 WAPE 0.244 and forecasts about 62% too high on average, so it is the main target for step 5. Error grows with horizon in
 every size band. "Last year" beats the 3-year average in every size band, so one baseline is enough.
+
+## Model vs baseline (step 5, validation only)
+
+A gradient-boosted model of the year-on-year ratio does **not** beat "last year" on MAE in 2021 to 2022 (36,827 t for last
+year, 40,370 t for the equal-weight model, 42,929 t for the tonnes-weighted one; both gaps are outside the bootstrap
+interval). By NFR13 the baseline is used for now. In a calm period (train to 2016, score 2017 to 2019) the tonnes-weighted
+model does win by about 5%, so the signal is small and shocks wipe it out. The test years have not been scored.
 
 ## Data
 
