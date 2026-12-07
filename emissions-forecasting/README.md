@@ -14,6 +14,7 @@ Built step by step in `notebooks/`. Steps 1 to 6 are done.
 | 3. Baselines ("last year", "3-year average") | `notebooks/03_ets_baselines.ipynb`, `models/baselines.py`, `evaluation/metrics.py` | done |
 | 4. Metrics by sector and size band | `notebooks/04_ets_metrics_by_group.ipynb` | done |
 | 5. Model that tries to beat the baseline | `notebooks/05_ets_model_vs_baseline.ipynb`, `models/ratio_model.py` | done: model does not beat "last year" |
+| 5b. Sector-trend adjustment | `notebooks/05b_ets_sector_trend.ipynb`, `models/sector_trend.py` | done: current point forecast |
 | 6. Prediction intervals and coverage | `notebooks/06_ets_prediction_intervals.ipynb`, `models/intervals.py` | done |
 | 7. Shock years 2020 and 2022 reported separately | | not started |
 | 8. Save forecasts labelled Modelled | | not started |
@@ -59,6 +60,13 @@ A gradient-boosted model of the year-on-year ratio does **not** beat "last year"
 year, 40,370 t for the equal-weight model, 42,929 t for the tonnes-weighted one; both gaps are outside the bootstrap
 interval). By NFR13 the baseline is used for now. In a calm period (train to 2016, score 2017 to 2019) the tonnes-weighted
 model does win by about 5%, so the signal is small and shocks wipe it out. The test years have not been scored.
+
+## Sector-trend adjustment (step 5b)
+
+Forecast = last year, plus 0.75 of the sector's usual change over that horizon. The share was chosen on 2014-2016 and
+2017-2019 (about 3% better than "last year"). On validation 2021 to 2022 the gain is 1.1% on MAE (36,430 vs 36,827 t),
+all of it from three years ahead; one and two years ahead are slightly worse and the median error is unchanged. It is
+the chosen point forecast under NFR13, subject to the final test on 2023 to 2025.
 
 ## Prediction intervals (step 6, validation only)
 
