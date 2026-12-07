@@ -1,0 +1,6 @@
+company,fiscal_year,reason,status
+E.ON,2017,Uniper spun off (Scope 1 falls from ~98 Mt in 2014 to ~5 Mt),confident
+Fortum,2020,Uniper consolidated into Fortum group figures (Scope 1 jumps 19 -> 49 Mt),confident
+Fortum,2022,Uniper deconsolidated (Scope 1 falls 69 -> 17 Mt),confident
+AkzoNobel,2018,Specialty Chemicals divested in 2018; size of the drop (1.5 Mt -> 70 kt) may also be an extraction error,verify against report
+Uniper,2025,Scope 1 falls 56 -> 12 Mt after a 3-year gap; cause not established,verify against report

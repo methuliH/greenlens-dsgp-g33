@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Lint (ruff)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ruff
+      - run: ruff check .
+
+  tests:
+    name: Tests (pytest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pandas numpy pytest
+      - run: python -m pytest -q esg-extraction/tests emissions-forecasting/tests
+
+  notebooks:
+    name: Notebooks are valid and clean
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install nbformat
+      - run: python .github/scripts/check_notebooks.py
+
+  hygiene:
+    name: No data, secrets or large files committed
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check tracked files
+        run: |
+          fail=0
+          # raw data, PDFs and env files must never be tracked
+          if git ls-files | grep -E '^data/raw/|\.pdf$|(^|/)\.env$'; then
+            echo "::error::raw data, a PDF or a .env file is tracked"; fail=1
+          fi
+          # files over 5 MB do not belong in git
+          git ls-files -z | xargs -0 -I{} sh -c 'f="{}"; [ -f "$f" ] && [ "$(wc -c < "$f")" -gt 5242880 ] && echo "$f"' > big.txt || true
+          if [ -s big.txt ]; then cat big.txt; echo "::error::files larger than 5 MB are tracked"; fail=1; fi
+          exit $fail
