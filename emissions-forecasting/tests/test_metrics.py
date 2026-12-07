@@ -83,3 +83,16 @@ def test_score_groups_shares_and_small_flag():
     assert r.small_group.all()                                             # both groups have 2 rows
     assert not m.score_groups(f, ["pred_a"], by="g", min_n=2).small_group.any()
     assert set(r.g) == {"x", "y"}
+
+
+def test_paired_difference_sign_and_interval():
+    import pandas as pd
+    n = 200
+    f = pd.DataFrame({"inst_id": [f"i{k // 2}" for k in range(n)], "y_target": [100.0] * n,
+                      "base": [110.0] * n, "good": [104.0] * n, "bad": [130.0] * n})
+    g = m.paired_mae_difference(f, "base", "good", n_boot=200)
+    assert g["diff_t"] == pytest.approx(-6.0) and g["model_better"] and g["hi"] < 0
+    b = m.paired_mae_difference(f, "base", "bad", n_boot=200)
+    assert b["diff_t"] == pytest.approx(20.0) and not b["model_better"] and b["lo"] > 0
+    same = m.paired_mae_difference(f, "base", "base", n_boot=50)
+    assert same["diff_t"] == 0 and not same["model_better"]
