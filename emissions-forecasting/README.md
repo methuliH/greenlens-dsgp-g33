@@ -5,12 +5,12 @@ UC11, NFR13 to NFR18). Forecasts are always labelled **Modelled**, never Verifie
 
 ## Status
 
-Built step by step in `notebooks/`. Only step 1 exists so far.
+Built step by step in `notebooks/`. Steps 1 and 2 are done.
 
 | Step | Notebook / script | State |
 |---|---|---|
 | 1. Load and check the installation data | `notebooks/01_ets_load_and_check.ipynb` | done |
-| 2. Modelling table and chronological split | | not started |
+| 2. Modelling table and chronological split | `notebooks/02_ets_model_table.ipynb`, `features/model_table.py` | done |
 | 3. Baselines ("last year", "3-year average") | | not started |
 | 4. Metrics by sector and size band | | not started |
 | 5. Model that tries to beat the baseline | | not started |
@@ -20,6 +20,20 @@ Built step by step in `notebooks/`. Only step 1 exists so far.
 
 `evaluation/backtest_company_scope1.py` is an earlier prototype that backtests simple forecasters on
 company-reported Scope 1 (not on ETS installations). It is kept for the reported-vs-ETS comparison (FR12, FR25).
+
+## Decisions fixed in step 2
+
+| Setting | Value |
+|---|---|
+| Minimum history | 5 observed years up to the year we forecast from |
+| Horizons | 1, 2 and 3 years ahead |
+| Split (by target year) | train up to 2020, validation 2021 to 2022, test 2023 to 2025 |
+| Size bands | under 25 kt, 25 to 100 kt, 100 to 500 kt, 500 kt and over (at the forecast origin) |
+
+The settings live in `features/model_table.py` (`CONFIG`) and are saved with the table as
+`data/processed/ets_model_table_v1.json` (git-ignored) so a run can be reproduced. Installations that are too new
+to meet the history rule are shown as "Insufficient history", not forecast. Validation contains the 2022 shock year,
+so validation scores should be read with that in mind.
 
 ## Data
 
