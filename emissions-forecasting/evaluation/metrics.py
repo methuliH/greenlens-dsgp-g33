@@ -68,3 +68,26 @@ def score_table(df: pd.DataFrame, pred_cols, by=None) -> pd.DataFrame:
             row.update(summarise(g.y_target, g[col]))
             rows.append(row)
     return pd.DataFrame(rows)
+
+
+def flag_collapse(df: pd.DataFrame, frac: float = 0.01) -> pd.Series:
+    """True where the answer is under `frac` of the installation's highest value in the 3 years up to the origin.
+
+    These are mostly shutdowns or placeholder entries that no forecaster can foresee; they wreck MAPE.
+    """
+    peak = df[["y_origin", "y_lag1", "y_lag2"]].max(axis=1)
+    return df.y_target < frac * peak
+
+
+def score_groups(df: pd.DataFrame, pred_cols, by, min_n: int = 100) -> pd.DataFrame:
+    """Like score_table, plus each group's share of the actual emissions, and a flag for groups under `min_n` rows.
+
+    Small groups give noisy scores, so they are marked rather than hidden.
+    """
+    out = score_table(df, pred_cols, by=by)
+    keys = [by] if isinstance(by, str) else list(by)
+    total = df.y_target.sum()
+    share = df.groupby(keys, observed=True).y_target.sum().div(total).rename("share_of_emissions")
+    out = out.join(share, on=keys)
+    out["small_group"] = out.n < min_n
+    return out
