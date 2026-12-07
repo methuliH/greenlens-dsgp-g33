@@ -1,0 +1,7 @@
+# Only catch real errors (syntax errors, undefined names, unused imports/variables).
+# Style rules are left off so CI does not fail on formatting.
+target-version = "py311"
+extend-exclude = ["frontend", "backend"]
+
+[lint]
+select = ["E9", "F"]
